@@ -51,6 +51,12 @@ export function selftest() {
     }
   })
 
+  check('anything we cannot price explains why', () => {
+    for (const a of APPS)
+      if (a.pricing === 'unknown')
+        assert(a.floorNote, `${a.id} is unpriced with no explanation — say why, or price it`)
+  })
+
   check('anything we claim to replace explains why', () => {
     for (const a of APPS)
       if (a.replaces !== 'none') assert(a.note, `${a.id} claims replaces='${a.replaces}' with no justification`)
@@ -62,9 +68,11 @@ export function selftest() {
     assert.equal(s.appCount, 5)
     assert.equal(s.replaceable.length, 4)          // gorgias is not replaceable
     assert.equal(s.remaining.length, 1)
-    assert.equal(s.replaceableFloorUsd, 272)       // 45 + 99 + 99 + 29
-    assert.equal(s.totalFloorUsd, 282)             // + gorgias 10
-    assert(s.fit >= 80, `expected a strong fit, got ${s.fit}`)
+    // klaviyo 20 + recharge 99; okendo and rebuy publish no figure and add nothing
+    assert.equal(s.replaceableFloorUsd, 119)
+    assert.equal(s.totalFloorUsd, 129)             // + gorgias 10
+    assert.equal(s.unpriced.length, 2, 'okendo and rebuy must count as unpriced')
+    assert(s.fit >= 60, `expected a solid fit, got ${s.fit}`)
   })
 
   check('a stack we cannot replace is a bad prospect however big', () => {
@@ -78,13 +86,13 @@ export function selftest() {
   check('unpriced apps are named, and never inflate the total', () => {
     const s = score(det({ apps: [app('klaviyo'), app('attentive'), app('gladly')] }))
     assert.equal(s.unpriced.length, 2)
-    assert.equal(s.totalFloorUsd, 45, 'unpriced apps must contribute nothing')
+    assert.equal(s.totalFloorUsd, 20, 'unpriced apps must contribute nothing')
   })
 
   check('free apps count in the stack, never in the total', () => {
     const s = score(det({ apps: [app('klaviyo'), app('clarity')] }))
     assert.equal(s.appCount, 2)
-    assert.equal(s.totalFloorUsd, 45)
+    assert.equal(s.totalFloorUsd, 20)
   })
 
   // --- the state that stops us lying ---------------------------------------

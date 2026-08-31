@@ -92,6 +92,7 @@ function page(s: Score, generatedOn: string): string {
     <tbody>${native.map(a => row(a, 'native')).join('')}${partial.map(a => row(a, 'partial')).join('')}</tbody>
   </table>
   ${partial.length ? `<p class="note">${partial.map(a => `<strong>${esc(a.name)}</strong> — ${esc(a.note ?? '')}`).join('<br>')}</p>` : ''}
+  ${s.replaceable.filter(a => a.floorNote).length ? `<p class="note">${s.replaceable.filter(a => a.floorNote).map(a => `<strong>${esc(a.name)}</strong> — ${esc(a.floorNote!)}`).join('<br><br>')}</p>` : ''}
 
   ${s.remaining.length ? `
   <table>

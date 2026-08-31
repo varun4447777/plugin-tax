@@ -20,19 +20,24 @@ npm run pages                   # → out/<store>.html + out/index.html
 50 seed domains, scanned 2-at-a-time 3s apart:
 
 ```
-read 31/50 · 14 unreadable · 19 qualified (fit >= 40)
-qualified pipeline: $3378/mo replaceable spend, floor
+read 35/50 · 10 unreadable · 14 qualified (fit >= 40)
+qualified pipeline: $1821/mo replaceable spend, floor
 ```
 
 | Store | Apps | Replaceable / mo | Fit |
 |---|---:|---:|---:|
-| magicspoon.com | 5 | $287 | 100 |
-| wildone.com | 5 | $772 | 100 |
-| burlapandbarrel.com | 7 | $266 | 100 |
-| brightland.co | 5 | $212 | 95 |
-| hellotushy.com | 7 | $173 | 87 |
+| wildone.com | 5 | $619 | 100 |
+| burlapandbarrel.com | 7 | $142 | 83 |
+| magicspoon.com | 5 | $119 | 76 |
+| beardbrand.com | 3 | $134 | 75 |
+| hellotushy.com | 7 | $119 | 71 |
 
 Every figure is checkable. Open the store, view source, find the fingerprint.
+
+These numbers used to be roughly twice as high. Every app price was then verified
+against the vendor's own page, and four — Yotpo, Okendo, Rebuy, Attentive — turned
+out to publish no figure at all. They are now unpriced and contribute nothing, which
+is why magicspoon.com reads $119 rather than $287. The lower number is the true one.
 
 ## The one rule
 
@@ -123,7 +128,9 @@ the section that makes the rest of it credible.
 
 One entry in `src/apps.ts`. `npm test` fails if the fingerprint is under six
 characters (`jdgm` was caught this way on the first run), if a `published` price
-is zero, or if you claim Amboras replaces something without saying why.
+is zero, if you mark something unpriced without saying why (this caught Gladly,
+Attentive and Route), or if you claim Amboras replaces something without
+justifying it.
 
 ```ts
 { id: 'loox', name: 'Loox', category: 'reviews', floorUsd: 12.99,

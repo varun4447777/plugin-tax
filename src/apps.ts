@@ -34,6 +34,8 @@ export interface AppDef {
   /** Cheapest published paid tier, USD/month. 0 when unknown or genuinely free. */
   floorUsd: number
   pricing: 'published' | 'unknown' | 'free'
+  /** Why the floor is what it is, when the cheapest tier is restricted. */
+  floorNote?: string
   /** Whether Amboras replaces this. `note` justifies anything not 'none'. */
   replaces: Replacement
   note?: string
@@ -52,18 +54,20 @@ export const APPS: AppDef[] = [
   { id: 'loox', name: 'Loox', category: 'reviews', floorUsd: 12.99, pricing: 'published',
     replaces: 'native', note: 'Amboras ships reviews first-party',
     fingerprints: ['loox.io'], checkedOn: D },
-  { id: 'yotpo', name: 'Yotpo', category: 'reviews', floorUsd: 15, pricing: 'published',
+  { id: 'yotpo', name: 'Yotpo', category: 'reviews', floorUsd: 0, pricing: 'unknown',
     replaces: 'native', note: 'Amboras ships reviews first-party',
+    floorNote: 'Entry pricing is reported between $15 and $79 depending on bundle; no single tier is verifiable from the vendor page',
     fingerprints: ['yotpo.com', 'yotpo.js'], checkedOn: D },
-  { id: 'okendo', name: 'Okendo', category: 'reviews', floorUsd: 29, pricing: 'published',
+  { id: 'okendo', name: 'Okendo', category: 'reviews', floorUsd: 0, pricing: 'unknown',
     replaces: 'native', note: 'Amboras ships reviews first-party',
+    floorNote: 'okendo.io/pricing bands by monthly order volume and shows no dollar figure — sales-led',
     fingerprints: ['okendo.io'], checkedOn: D },
   { id: 'stamped', name: 'Stamped.io', category: 'reviews', floorUsd: 23, pricing: 'published',
     replaces: 'native', note: 'Amboras ships reviews first-party',
     fingerprints: ['stamped.io'], checkedOn: D },
 
   // ---- Email / popups — Amboras ships marketing + transactional email ------
-  { id: 'klaviyo', name: 'Klaviyo', category: 'email', floorUsd: 45, pricing: 'published',
+  { id: 'klaviyo', name: 'Klaviyo', category: 'email', floorUsd: 20, pricing: 'published',
     replaces: 'partial', note: 'Amboras ships marketing + transactional email; Klaviyo segmentation is deeper',
     fingerprints: ['klaviyo.com', 'klaviyo.js'], checkedOn: D },
   { id: 'privy', name: 'Privy', category: 'popups', floorUsd: 30, pricing: 'published',
@@ -76,14 +80,17 @@ export const APPS: AppDef[] = [
   // ---- Subscriptions — Amboras ships subscriptions -------------------------
   { id: 'recharge', name: 'Recharge', category: 'subscriptions', floorUsd: 99, pricing: 'published',
     replaces: 'native', note: 'Amboras ships subscriptions first-party',
+    floorNote: 'Starter is $25 but only for new Shopify merchants under 50 subscribers, so Standard ($99 + 1.25%) is the floor any real prospect can actually be on',
     fingerprints: ['rechargeapps.com', 'rechargecdn.com', 'recharge-theme'], checkedOn: D },
   { id: 'skio', name: 'Skio', category: 'subscriptions', floorUsd: 599, pricing: 'published',
     replaces: 'native', note: 'Amboras ships subscriptions first-party',
+    floorNote: 'Scale is the only published plan: $599/mo flat, plus 1% + 20c per transaction',
     fingerprints: ['skio.com'], checkedOn: D },
 
   // ---- Upsell / bundles — Amboras ships bundles, upsells, cross-sells ------
-  { id: 'rebuy', name: 'Rebuy', category: 'upsell', floorUsd: 99, pricing: 'published',
+  { id: 'rebuy', name: 'Rebuy', category: 'upsell', floorUsd: 0, pricing: 'unknown',
     replaces: 'native', note: 'Amboras ships bundles, upsells and cross-sells first-party',
+    floorNote: 'Priced against GMV/order volume; the Shopify listing returns 404 and no flat tier is published',
     fingerprints: ['rebuyengine.com'], checkedOn: D },
   { id: 'bundler', name: 'Bundler', category: 'upsell', floorUsd: 6.99, pricing: 'published',
     replaces: 'native', note: 'Amboras ships bundles first-party',
@@ -129,7 +136,7 @@ export const APPS: AppDef[] = [
   { id: 'gorgias', name: 'Gorgias', category: 'helpdesk', floorUsd: 10, pricing: 'published',
     replaces: 'none', fingerprints: ['gorgias.chat', 'gorgias.com'], checkedOn: D },
   { id: 'gladly', name: 'Gladly', category: 'helpdesk', floorUsd: 0, pricing: 'unknown',
-    replaces: 'none', fingerprints: ['gladly.com', 'gladly.qa'], checkedOn: D },
+    replaces: 'none', floorNote: 'Enterprise, quote-only — no public price', fingerprints: ['gladly.com', 'gladly.qa'], checkedOn: D },
   { id: 'tidio', name: 'Tidio', category: 'helpdesk', floorUsd: 29, pricing: 'published',
     replaces: 'none', fingerprints: ['tidio.co', 'tidiochat'], checkedOn: D },
   { id: 'zendesk', name: 'Zendesk', category: 'helpdesk', floorUsd: 25, pricing: 'published',
@@ -141,14 +148,14 @@ export const APPS: AppDef[] = [
   { id: 'postscript', name: 'Postscript', category: 'sms', floorUsd: 100, pricing: 'published',
     replaces: 'none', fingerprints: ['postscript.io'], checkedOn: D },
   { id: 'attentive', name: 'Attentive', category: 'sms', floorUsd: 0, pricing: 'unknown',
-    replaces: 'none', note: 'Enterprise pricing, not published',
+    replaces: 'none', floorNote: 'Enterprise, quote-only — no public price',
     fingerprints: ['attentivemobile.com'], checkedOn: D },
   { id: 'swym', name: 'Swym', category: 'wishlist', floorUsd: 19.99, pricing: 'published',
     replaces: 'none', fingerprints: ['swymrelay.com', 'swym.it'], checkedOn: D },
   { id: 'zapiet', name: 'Zapiet', category: 'logistics', floorUsd: 29.99, pricing: 'published',
     replaces: 'none', fingerprints: ['zapiet.com'], checkedOn: D },
   { id: 'route', name: 'Route', category: 'logistics', floorUsd: 0, pricing: 'unknown',
-    replaces: 'none', note: 'Charged to the shopper, not the merchant',
+    replaces: 'none', floorNote: 'Charged to the shopper at checkout, not billed to the merchant',
     fingerprints: ['routeapp.io', 'route.com'], checkedOn: D },
   { id: 'loop', name: 'Loop Returns', category: 'logistics', floorUsd: 155, pricing: 'published',
     replaces: 'none', fingerprints: ['loopreturns.com'], checkedOn: D },
