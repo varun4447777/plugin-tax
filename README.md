@@ -10,7 +10,7 @@ scores the store on **replaceable spend** — not on how bloated it looks.
 
 ```bash
 npm install
-npm test                        # 12 checks, no network, under a second
+npm test                        # 13 checks, no network, under a second
 npm run scan data/seeds.txt     # → data/results.json
 npm run pages                   # → out/<store>.html + out/index.html
 ```
@@ -42,9 +42,10 @@ is why magicspoon.com reads $119 rather than $287. The lower number is the true 
 ## The one rule
 
 **Every number is a floor.** Each app is priced at its *cheapest published tier*
-— Klaviyo at $45 even though nobody with a real list pays $45. Anything a vendor
-doesn't publish (Attentive, Gladly, Route) is priced at zero and named on the
-page anyway.
+— Klaviyo at $20 even though nobody with a real list pays $20. Anything a vendor
+doesn't publish — Yotpo, Okendo, Rebuy, Attentive, Gladly, Route — is priced at
+zero and named on the page anyway, so the merchant sees the app they're paying
+for *and* sees that we refused to guess at what it costs.
 
 So the headline is a number the merchant opens their own billing page and
 confirms. Inflating it would make the pitch louder and the tool worthless the
@@ -73,7 +74,7 @@ deathwishcoffee.com  unknown — HTTP 429 after backing off twice — the origin
                                rate-limiting us, not a fact about the store
 ```
 
-14 of 50 came back unreadable. That number is in the output on purpose.
+10 of 50 came back unreadable. That number is in the output on purpose.
 
 ## Scoring
 
