@@ -17,6 +17,8 @@ const app = (id: string) => {
   return a
 }
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/
+
 const det = (over: Partial<Detection>): Detection =>
   ({ domain: 'fixture.test', status: 'ok', bytes: 200_000, pagesRead: ['/'], apps: [], ...over })
 
@@ -93,6 +95,11 @@ export function selftest() {
     const s = score(det({ apps: [app('klaviyo'), app('clarity')] }))
     assert.equal(s.appCount, 2)
     assert.equal(s.totalFloorUsd, 20)
+  })
+
+  check('every result records when the storefront was actually read', () => {
+    const s = score(det({ apps: [app('klaviyo')] }))
+    assert(ISO.test(s.scannedOn), `scannedOn must be an ISO date, got "${s.scannedOn}"`)
   })
 
   // --- the state that stops us lying ---------------------------------------

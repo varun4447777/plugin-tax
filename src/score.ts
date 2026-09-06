@@ -14,6 +14,8 @@ import type { Detection } from './detect.js'
 
 export interface Score {
   domain: string
+  /** ISO date the storefront was actually read. Not the report date. */
+  scannedOn: string
   status: Detection['status']
   reason?: string
   appCount: number
@@ -34,9 +36,21 @@ export interface Score {
 
 const round = (n: number) => Math.round(n * 100) / 100
 
+/**
+ * Local calendar date, not UTC. `toISOString()` would stamp a scan run on the
+ * morning of the 7th in IST as the 6th, and a tool whose entire claim is "this
+ * is the date we actually read the page" should not be off by one against the
+ * clock of the person running it.
+ */
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export function score(d: Detection): Score {
   const base = {
-    domain: d.domain, status: d.status, reason: d.reason, pagesRead: d.pagesRead,
+    domain: d.domain, scannedOn: today(),
+    status: d.status, reason: d.reason, pagesRead: d.pagesRead,
     appCount: d.apps.length, replaceable: [] as AppDef[], remaining: [] as AppDef[],
     replaceableFloorUsd: 0, totalFloorUsd: 0, unpriced: [] as AppDef[], fit: 0,
   }

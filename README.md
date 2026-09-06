@@ -10,7 +10,7 @@ scores the store on **replaceable spend** — not on how bloated it looks.
 
 ```bash
 npm install
-npm test                        # 13 checks, no network, under a second
+npm test                        # 14 checks, no network, under a second
 npm run scan data/seeds.txt     # → data/results.json
 npm run pages                   # → out/<store>.html + out/index.html
 ```
@@ -20,9 +20,14 @@ npm run pages                   # → out/<store>.html + out/index.html
 50 seed domains, scanned 2-at-a-time 3s apart:
 
 ```
-read 35/50 · 10 unreadable · 14 qualified (fit >= 40)
+read 35/50 · 11 unreadable · 14 qualified (fit >= 40)
 qualified pipeline: $1821/mo replaceable spend, floor
 ```
+
+Three runs across a week returned the same 14 qualified stores and the same
+$1821. Only the unreadable count moves (10-13), because whether a given origin
+answers on a given afternoon is a fact about the network, not about the store —
+which is why those stores are reported as unreadable rather than as empty.
 
 | Store | Apps | Replaceable / mo | Fit |
 |---|---:|---:|---:|
@@ -74,7 +79,7 @@ deathwishcoffee.com  unknown — HTTP 429 after backing off twice — the origin
                                rate-limiting us, not a fact about the store
 ```
 
-10 of 50 came back unreadable. That number is in the output on purpose.
+11 of 50 came back unreadable on this run. That number is in the output on purpose.
 
 ## Scoring
 
@@ -142,6 +147,13 @@ justifying it.
 
 Prices drift. `checkedOn` is when a human last opened the pricing page — a stale
 price that admits its age is honest; one that doesn't isn't.
+
+The same rule governs dates. Each result records `scannedOn` — the day the
+storefront was actually read — and the generated page cites that, not the day the
+page was written. An earlier version cited the render date, so regenerating
+week-old data would have claimed a fresh scan. It also used `toISOString()`,
+which stamps a scan run on the morning of the 7th in IST as the 6th. Both fixed;
+there's a test on the first.
 
 ---
 

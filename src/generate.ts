@@ -17,7 +17,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 const slug = (d: string) => d.replace(/^www\./, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()
 const money = (n: number) => `$${n % 1 === 0 ? n : n.toFixed(2)}`
 
-function page(s: Score, generatedOn: string): string {
+function page(s: Score): string {
   const brand = s.domain.replace(/^www\./, '')
   const native = s.replaceable.filter(a => a.replaces === 'native')
   const partial = s.replaceable.filter(a => a.replaces === 'partial')
@@ -79,7 +79,7 @@ function page(s: Score, generatedOn: string): string {
 <div class="wrap">
   <p class="eyebrow">Prepared for ${esc(brand)}</p>
   <h1>You're running ${s.appCount} app${s.appCount === 1 ? '' : 's'}.<br><em>${overlap === s.appCount ? `All ${overlap}` : overlap} of them ${overlap === 1 ? 'is' : 'are'} already in Amboras.</em></h1>
-  <p class="lede">Read straight off your live storefront on ${esc(generatedOn)} — no login, no survey, nothing you had to tell us.</p>
+  <p class="lede">Read straight off your live storefront on ${esc(s.scannedOn)} — no login, no survey, nothing you had to tell us.</p>
 
   <div class="figure">
     <p class="big">${money(s.replaceableFloorUsd)}<small> / month, at minimum</small></p>
@@ -105,7 +105,8 @@ function page(s: Score, generatedOn: string): string {
   ${s.unpriced.length ? `<p class="note">${s.unpriced.map(a => esc(a.name)).join(' and ')} ${s.unpriced.length > 1 ? 'do' : 'does'} not publish pricing, so ${s.unpriced.length > 1 ? 'they add' : 'it adds'} nothing to the figure above — even though you're paying for ${s.unpriced.length > 1 ? 'them' : 'it'}.</p>` : ''}
 
   <footer>
-    Detected from ${s.pagesRead.map(p => `<code>${esc(p)}</code>`).join(' and ')} on ${esc(generatedOn)}.
+    Detected from ${s.pagesRead.map(p => `<code>${esc(p)}</code>`).join(' and ')} on ${esc(s.scannedOn)} —
+    the date the storefront was actually read, not the date this page was written.
     Prices are each vendor's lowest published plan, checked 2026-08-31, and drift.
     Nothing here was estimated, modelled or inferred — if we couldn't source a number, we left it out and said so.
   </footer>
@@ -122,8 +123,7 @@ export function generatePages(minFit = 40) {
   rmSync('out', { recursive: true, force: true })
   mkdirSync('out', { recursive: true })
 
-  const generatedOn = new Date().toISOString().slice(0, 10)
-  for (const s of qualified) writeFileSync(`out/${slug(s.domain)}.html`, page(s, generatedOn))
+  for (const s of qualified) writeFileSync(`out/${slug(s.domain)}.html`, page(s))
 
   const index = `<!doctype html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
